@@ -1,0 +1,154 @@
+.login-shell,
+.register-shell {
+  color: var(--market-purple-deep);
+  background:
+    radial-gradient(circle at 8% 10%, rgba(91, 52, 127, .28), transparent 28%),
+    radial-gradient(circle at 92% 88%, rgba(201, 167, 240, .2), transparent 25%),
+    var(--market-bg) !important;
+}
+
+.login-layout {
+  max-width: 1080px !important;
+}
+
+.login-visual {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 90% 12%, rgba(255, 255, 255, .25), transparent 30%),
+    linear-gradient(145deg, var(--market-bg), var(--market-bg) 58%, var(--market-purple-soft)) !important;
+}
+
+.login-visual::after {
+  width: 240px;
+  height: 240px;
+  content: "";
+  position: absolute;
+  right: -100px;
+  bottom: -115px;
+  border: 1px solid rgba(91, 52, 127, .18);
+  border-radius: 50%;
+  box-shadow: 0 0 0 22px rgba(91, 52, 127, .035), 0 0 0 48px rgba(91, 52, 127, .025);
+  pointer-events: none;
+}
+
+.login-form-panel {
+  background: rgba(255, 255, 255, .95) !important;
+}
+
+.login-form-panel input,
+.register-card input,
+.register-card select {
+  transition: border-color var(--market-motion-standard), box-shadow var(--market-motion-standard), background var(--market-motion-standard);
+}
+
+.login-form-panel input:focus,
+.register-card input:focus,
+.register-card select:focus {
+  border-color: var(--market-purple) !important;
+  background: var(--market-surface) !important;
+  box-shadow: 0 0 0 4px var(--market-focus-ring);
+}
+
+.login-form-panel input:focus-visible,
+.register-card input:focus-visible,
+.register-card select:focus-visible {
+  outline: 3px solid var(--market-focus-ring) !important;
+  outline-offset: 2px;
+}
+
+.login-form-panel form > button[type="submit"],
+.register-card form > button[type="submit"] {
+  transition: transform var(--market-motion-standard), box-shadow var(--market-motion-standard), filter var(--market-motion-standard);
+}
+
+.login-form-panel form > button[type="submit"]:not(:disabled):hover,
+.register-card form > button[type="submit"]:not(:disabled):hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+  box-shadow: 0 12px 23px rgba(91, 52, 127, .2);
+}
+
+.login-form-panel a[href*="/auth/"]:hover,
+.register-card a[href*="/auth/"]:hover {
+  filter: brightness(.97);
+}
+
+.register-card {
+  max-width: 480px !important;
+  border-radius: var(--market-radius-card) !important;
+  box-shadow: var(--market-shadow) !important;
+}
+
+@media (max-width: 760px) {
+  .login-shell,
+  .register-shell {
+    align-items: flex-start !important;
+    padding: 18px !important;
+  }
+
+  .login-layout {
+    grid-template-columns: minmax(0, 1fr) !important;
+    max-width: 500px !important;
+    margin: auto;
+  }
+
+  .login-visual {
+    min-height: 0;
+    padding: 25px 24px !important;
+    border-right: 0 !important;
+    border-bottom: 1px solid rgba(91, 52, 127, .2);
+  }
+
+  .login-visual > div:first-child {
+    width: 52px !important;
+    height: 52px !important;
+    margin-bottom: 15px !important;
+    border-radius: 16px !important;
+  }
+
+  .login-visual h1 {
+    font-size: clamp(36px, 9vw, 52px) !important;
+  }
+
+  .login-visual > p {
+    margin-top: 11px !important;
+    font-size: 13px !important;
+    line-height: 1.55 !important;
+  }
+
+  .login-visual > div:last-child {
+    margin-top: 15px !important;
+    gap: 7px !important;
+  }
+
+  .login-visual > div:last-child span {
+    padding: 6px 9px !important;
+  }
+
+  .login-form-panel {
+    padding: 28px 24px !important;
+  }
+
+  .register-card {
+    padding: 28px 22px !important;
+    border-radius: var(--market-radius-card) !important;
+  }
+}
+
+@media (max-width: 380px) {
+  .login-shell,
+  .register-shell {
+    padding: 10px !important;
+  }
+
+  .login-visual,
+  .login-form-panel,
+  .register-card {
+    padding: 22px 17px !important;
+  }
+
+  .login-visual h1 {
+    font-size: 36px !important;
+  }
+}

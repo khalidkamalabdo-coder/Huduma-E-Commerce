@@ -1,0 +1,336 @@
+.modal-backdrop.checkout-backdrop.order-payment-backdrop {
+  z-index: 1500;
+  padding: clamp(14px, 3vw, 32px);
+  background: rgba(37, 21, 51, 0.62);
+  backdrop-filter: blur(7px);
+}
+
+.modal.checkout-modal.order-payment-modal {
+  width: min(100%, 500px);
+  max-width: 500px;
+  max-height: min(92dvh, 760px);
+  overflow: auto;
+  border: 1px solid var(--market-border);
+  border-radius: 22px;
+  color: var(--market-purple-deep);
+  background: var(--market-bg);
+  box-shadow: 0 28px 84px rgba(37, 21, 51, 0.34);
+}
+
+.order-payment-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 25px 26px 19px;
+  border-bottom: 1px solid var(--market-border);
+  background: linear-gradient(135deg, rgba(201, 167, 240, 0.26), rgba(255, 247, 252, 0.94) 70%);
+}
+
+.order-payment-heading {
+  min-width: 0;
+}
+
+.order-payment-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px;
+  color: var(--market-purple);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.11em;
+}
+
+.order-payment-header h2 {
+  margin: 0;
+  color: var(--market-purple-deep);
+  font-size: clamp(21px, 4vw, 27px);
+  line-height: 1.2;
+}
+
+.order-payment-header p {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+  color: var(--market-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.order-payment-close {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--market-border);
+  border-radius: 13px;
+  color: var(--market-purple-deep);
+  background: var(--market-surface);
+  transition: background var(--market-motion-fast), transform var(--market-motion-fast);
+}
+
+.order-payment-close:hover:not(:disabled) {
+  background: rgba(201, 167, 240, 0.24);
+  transform: translateY(-1px);
+}
+
+.order-payment-close:disabled,
+.order-payment-cancel:disabled,
+.order-payment-submit:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.order-payment-summary {
+  display: grid;
+  gap: 12px;
+  margin: 20px 26px 0;
+  padding: 17px;
+  border: 1px solid var(--market-border);
+  border-radius: 16px;
+  background: var(--market-surface);
+}
+
+.order-payment-line,
+.order-payment-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--market-muted);
+  font-size: 13px;
+}
+
+.order-payment-line strong {
+  color: var(--market-purple-deep);
+  font-weight: 700;
+  text-align: right;
+}
+
+.order-payment-discount,
+.order-payment-discount strong {
+  color: var(--market-purple);
+}
+
+.order-payment-total {
+  margin-top: 3px;
+  padding-top: 13px;
+  border-top: 1px solid var(--market-border);
+  color: var(--market-purple-deep);
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.order-payment-total strong {
+  color: var(--market-purple-deep);
+  font-size: 21px;
+  letter-spacing: -0.02em;
+  text-align: right;
+}
+
+.order-payment-form {
+  display: grid;
+  gap: 16px;
+  padding: 21px 26px 25px;
+}
+
+.order-payment-field {
+  display: grid;
+  gap: 8px;
+  color: var(--market-purple-deep);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.order-payment-input-wrap {
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 14px;
+  border: 1px solid var(--market-border);
+  border-radius: 13px;
+  color: var(--market-purple);
+  background: var(--market-surface);
+  transition: border-color var(--market-motion-fast), box-shadow var(--market-motion-fast);
+}
+
+.order-payment-input-wrap:focus-within {
+  border-color: var(--market-purple);
+  box-shadow: 0 0 0 3px var(--market-focus-ring);
+}
+
+.order-payment-input-wrap:has(.order-payment-input[aria-invalid="true"]) {
+  border-color: var(--market-purple);
+}
+
+.order-payment-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 8px 0;
+  border: 0;
+  outline: 0;
+  color: var(--market-purple-deep);
+  background: transparent;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.order-payment-input::placeholder {
+  color: var(--market-muted);
+  opacity: 0.7;
+  font-weight: 450;
+}
+
+.order-payment-hint,
+.order-payment-validation {
+  color: var(--market-muted);
+  font-size: 12px;
+  font-weight: 450;
+  line-height: 1.5;
+}
+
+.order-payment-validation {
+  color: var(--market-purple-deep);
+  font-weight: 650;
+}
+
+.order-payment-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 13px;
+  border: 1px solid var(--market-status-border);
+  border-radius: 13px;
+  color: var(--market-status-text);
+  background: var(--market-status-bg);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.order-payment-note svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--market-purple);
+}
+
+.order-payment-feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0;
+  padding: 12px 13px;
+  border: 1px solid var(--market-status-border);
+  border-radius: 13px;
+  color: var(--market-purple-deep);
+  background: rgba(201, 167, 240, 0.22);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.order-payment-feedback svg {
+  flex: none;
+}
+
+.order-payment-actions {
+  display: grid;
+  grid-template-columns: minmax(100px, 0.75fr) minmax(0, 1.5fr);
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.order-payment-actions-single {
+  grid-template-columns: 1fr;
+}
+
+.order-payment-cancel,
+.order-payment-submit {
+  min-height: 48px;
+  padding: 11px 16px;
+  border: 1px solid var(--market-border);
+  border-radius: 13px;
+  font-size: 14px;
+  font-weight: 750;
+  transition: transform var(--market-motion-fast), box-shadow var(--market-motion-fast), background var(--market-motion-fast);
+}
+
+.order-payment-spinner {
+  margin-right: 7px;
+  vertical-align: -3px;
+  animation: order-payment-spin 900ms linear infinite;
+}
+
+@keyframes order-payment-spin {
+  to { transform: rotate(360deg); }
+}
+
+.order-payment-cancel {
+  color: var(--market-purple-deep);
+  background: var(--market-surface);
+}
+
+.order-payment-submit {
+  border-color: transparent;
+  color: var(--market-bg);
+  background: linear-gradient(130deg, var(--market-purple), var(--market-purple-deep));
+  box-shadow: 0 8px 20px rgba(91, 52, 127, 0.2);
+}
+
+.order-payment-cancel:hover:not(:disabled),
+.order-payment-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.order-payment-submit:hover:not(:disabled) {
+  box-shadow: 0 11px 24px rgba(91, 52, 127, 0.28);
+}
+
+.order-payment-cancel:active:not(:disabled),
+.order-payment-submit:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+@media (max-width: 520px) {
+  .modal-backdrop.checkout-backdrop.order-payment-backdrop {
+    align-items: flex-end;
+    padding: 10px;
+  }
+
+  .order-payment-modal {
+    width: 100%;
+    max-height: calc(100dvh - 20px);
+    border-radius: 20px 20px 15px 15px;
+  }
+
+  .order-payment-header {
+    padding: 20px 18px 16px;
+  }
+
+  .order-payment-summary {
+    margin: 16px 18px 0;
+    padding: 14px;
+  }
+
+  .order-payment-form {
+    gap: 14px;
+    padding: 17px 18px 20px;
+  }
+
+  .order-payment-actions {
+    grid-template-columns: minmax(90px, 0.7fr) minmax(0, 1.4fr);
+  }
+}
+
+@media (max-width: 360px) {
+  .order-payment-header {
+    gap: 10px;
+  }
+
+  .order-payment-actions {
+    grid-template-columns: 1fr;
+  }
+}

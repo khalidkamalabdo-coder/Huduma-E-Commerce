@@ -1,0 +1,44 @@
+import React, { useState } from 'react';
+import { Bell } from 'lucide-react';
+
+export default function NotificationBell({ onSelectUser }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [notifications, setNotifications] = useState([]);
+
+  return (
+    <div style={{ position: 'relative', display: 'inline-block' }}>
+      <button
+        type="button"
+        className="secondary"
+        onClick={() => setIsOpen(!isOpen)}
+        style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: '6px' }}
+      >
+        <Bell size={15} />
+        <span>Notifications</span>
+      </button>
+
+      {isOpen && (
+        <div style={{
+          position: 'absolute',
+          right: 0,
+          top: '45px',
+          width: '280px',
+          background: '#fff',
+          border: '1px solid #cbd5e1',
+          borderRadius: '12px',
+          boxShadow: '0 10px 25px rgba(0,0,0,0.1)',
+          padding: '12px',
+          zIndex: 50,
+          color: '#0f172a'
+        }}>
+          <div style={{ fontWeight: 800, fontSize: '12px', marginBottom: '8px' }}>
+            Notifications
+          </div>
+          <div style={{ fontSize: '11px', color: '#64748b', textAlign: 'center', padding: '16px 0' }}>
+            No new notifications.
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
