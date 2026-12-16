@@ -1,4 +1,4 @@
-FROM node:20-alpine AS backend
+FROM node:22-alpine AS backend
 
 WORKDIR /app
 

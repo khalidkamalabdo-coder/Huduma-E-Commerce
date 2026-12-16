@@ -20,6 +20,8 @@ Use the secret/environment settings in [`.env.example`](./.env.example) as a tem
 - `BACKEND_URL`: the exact public HTTPS backend origin.
 - `CORS_ORIGINS`: optional comma-separated, exact additional frontend origins. `FRONTEND_URL` is already included. Do not use wildcard origins.
 
+The Render Blueprint in `render.yaml` declares `FRONTEND_URL`, `BACKEND_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MONGO_URI`, `JWT_SECRET`, and `SESSION_SECRET` as values that must be supplied in the Render dashboard. In particular, set the two public origins before deploying: the production server intentionally exits if either origin or either Google OAuth credential is missing. Use the actual deployed HTTPS origins, with no trailing slash or path. The service uses Node 22 because the locked `openai` package requires Node 22 or later.
+
 The API host must resolve publicly and accept HTTPS traffic through the hosting provider or reverse proxy. Keep the Node API port private behind that HTTPS entry point where possible. If the frontend and API are on separate origins, configure the provider to forward credentialed requests and `Set-Cookie` headers without changing their host/security attributes.
 
 Production auth cookies are `HttpOnly`, `Secure`, and `SameSite=None`; browsers require HTTPS for these cross-site cookies. The backend trusts one proxy hop in production, so configure the hosting topology accordingly rather than accepting arbitrary client IP headers. The end user's IP is not used as an authentication allowlist.
@@ -29,6 +31,8 @@ For Google sign-in, register `FRONTEND_URL` as an authorized JavaScript origin a
 The API also needs outbound access to MongoDB from the backend host. If the database provider has a network access list, allow the backend deployment's documented egress address/range; do not allowlist each buyer's or seller's ISP address. Keep database and provider credentials only in the backend secret manager.
 
 After deploying, test registration, login/OTP, authenticated requests, logout, session persistence, Google sign-in, and Buyer/Seller/Admin authorization from separate networks and browsers. The local development environment cannot verify public DNS, hosting firewalls, provider allowlists, or real cross-site cookie behavior.
+
+For local Docker Compose, copy this directory's `.env.example` to `.env` and provide local database and OAuth settings. Compose supplies local HTTP origins and runs the API in development mode; the frontend is served on `http://localhost:5173` and the API on `http://localhost:5000`.
 
 ## Rotating the MongoDB application credential
 
