@@ -25,3 +25,7 @@ services:
         sync: false
       - key: SESSION_SECRET
         generateValue: true
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_SENDER_EMAIL
+        sync: false

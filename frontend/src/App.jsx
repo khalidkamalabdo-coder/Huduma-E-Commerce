@@ -4,6 +4,7 @@ import Login from './Auth/Login';
 import OtpVerification from './Auth/OtpVerification';
 import OAuthCallback from './Auth/OAuthCallback';
 import Register from './Auth/Register';
+import ForgotPassword from './Auth/ForgotPassword';
 import ProtectedRoute from './components/ProtectedRoute';
 import ChatPage from './components/ChatPage';
 import {
@@ -106,6 +107,7 @@ export default function App() {
             }
           />
           <Route path="/login" element={<Login />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/seller-portal" element={<SellerPortal />} />
           <Route path="/register" element={<Register />} />
           <Route path="/otp-verification" element={<OtpVerification />} />

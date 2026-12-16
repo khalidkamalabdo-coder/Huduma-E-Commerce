@@ -8,6 +8,7 @@ const { setTimeout: delay } = require('node:timers/promises');
 const { test } = require('node:test');
 const { MongoClient } = require('mongodb');
 const jwt = require('jsonwebtoken');
+const bcrypt = require('bcryptjs');
 const mongoose = require('mongoose');
 const AdminAuditLog = require('../models/AdminAuditLog');
 const Staff = require('../models/Staff');
@@ -922,10 +923,86 @@ test('Phase D promotions, checkout, redemption concurrency, and mocked M-Pesa in
       assert.equal((await api('/api/auth/admin/seller-applications', sellerToken)).status, 403);
       assert.equal((await api('/api/auth/admin/stats', ownerToken)).status, 200);
       assert.equal((await api('/api/auth/admin/stats', sellerToken)).status, 403);
-      assert.equal((await api('/api/auth/logout', verifiedBuyerToken, {
+      assert.equal((await api('/api/auth/me', verifiedBuyerToken)).status, 200);
+      const logoutResponse = await api('/api/auth/logout', verifiedBuyerToken, {
         method: 'POST',
         body: {},
-      })).status, 200);
+      });
+      assert.equal(logoutResponse.status, 200);
+      assert.equal((await api('/api/auth/me', verifiedBuyerToken)).status, 401);
+
+      const resetEmail = 'phase-d-public-seller@example.test';
+      const resetRequest = await api('/api/auth/forgot-password', '', {
+        method: 'POST',
+        body: { email: resetEmail },
+      });
+      assert.equal(resetRequest.status, 202);
+      assert.match(resetRequest.body.message, /If an eligible account exists/);
+
+      const resetCode = '246810';
+      const resetCodeHash = crypto.createHmac('sha256', jwtSecret)
+        .update(`${resetEmail}:${resetCode}`)
+        .digest('hex');
+      await Staff.updateOne(
+        { email: resetEmail },
+        {
+          $set: {
+            passwordResetOtpHash: resetCodeHash,
+            passwordResetOtpExpiresAt: new Date(Date.now() + 60_000),
+            passwordResetOtpAttempts: 0,
+          },
+        }
+      );
+      const wrongResetCode = await api('/api/auth/reset-password', '', {
+        method: 'POST',
+        body: {
+          email: resetEmail,
+          otp: '111111',
+          newPassword: 'Reset-Password-123!',
+        },
+      });
+      assert.equal(wrongResetCode.status, 400);
+      const resetAttempts = await Staff.findOne({ email: resetEmail })
+        .select('+passwordResetOtpAttempts');
+      assert.equal(resetAttempts.passwordResetOtpAttempts, 1);
+
+      const resetAccountBefore = await Staff.findOne({ email: resetEmail }).select('tokenVersion');
+      const passwordReset = await api('/api/auth/reset-password', '', {
+        method: 'POST',
+        body: {
+          email: resetEmail,
+          otp: resetCode,
+          newPassword: 'Reset-Password-123!',
+        },
+      });
+      assert.equal(passwordReset.status, 200, JSON.stringify(passwordReset.body));
+
+      const resetAccountAfter = await Staff.findOne({ email: resetEmail })
+        .select('+passwordResetOtpHash tokenVersion password');
+      assert.equal(await bcrypt.compare('Reset-Password-123!', resetAccountAfter.password), true);
+      assert.equal(resetAccountAfter.tokenVersion, resetAccountBefore.tokenVersion + 1);
+      assert.equal(resetAccountAfter.passwordResetOtpHash, null);
+
+      const reusedResetCode = await api('/api/auth/reset-password', '', {
+        method: 'POST',
+        body: {
+          email: resetEmail,
+          otp: resetCode,
+          newPassword: 'Another-Password-123!',
+        },
+      });
+      assert.equal(reusedResetCode.status, 400);
+
+      const oldPasswordLogin = await api('/api/auth/login', '', {
+        method: 'POST',
+        body: { email: resetEmail, password: 'Test-Only-Password-123!' },
+      });
+      assert.equal(oldPasswordLogin.status, 401);
+      const newPasswordLogin = await api('/api/auth/login', '', {
+        method: 'POST',
+        body: { email: resetEmail, password: 'Reset-Password-123!' },
+      });
+      assert.equal(newPasswordLogin.status, 200, JSON.stringify(newPasswordLogin.body));
     });
 
     await t.test('homepage CMS validates admin banners and publishes ordered visible sections', async () => {

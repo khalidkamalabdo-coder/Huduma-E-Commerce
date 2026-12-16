@@ -298,6 +298,12 @@ export default function Login() {
               </button>
             </form>
 
+            <p style={{ margin: '14px 0 0', textAlign: 'right', fontSize: '14px' }}>
+              <Link to="/forgot-password" style={{ color: 'var(--market-purple)', fontWeight: 600, textDecoration: 'none' }}>
+                Forgot your password?
+              </Link>
+            </p>
+
             <div style={{ marginTop: '22px' }}>
               <div style={{ display: 'flex', alignItems: 'center', margin: '18px 0 16px' }}>
                 <div style={{ flex: 1, height: '1px', backgroundColor: 'var(--market-bg)' }}></div>

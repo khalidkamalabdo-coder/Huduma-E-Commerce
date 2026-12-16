@@ -7,8 +7,15 @@ const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const Staff = require('../models/Staff');
 const OAuthLoginGrant = require('../models/OAuthLoginGrant');
-const { registerStaff, loginStaff, verifyOTP } = require('../controllers/authController');
+const {
+    registerStaff,
+    loginStaff,
+    verifyOTP,
+    requestPasswordReset,
+    resetPassword,
+} = require('../controllers/authController');
 const { protect, authorize } = require('../middleware/authMiddleware');
+const createRateLimiter = require('../middleware/rateLimit');
 const requireAdminAccess = require('../middleware/adminMiddleware');
 const sellerRoutes = require('./sellerRoutes');
 const adminRoutes = require('./adminRoutes');
@@ -45,10 +52,23 @@ const isSystemAdminEmail = (email) => {
     return Boolean(adminEmail) && String(email || '').trim().toLowerCase() === adminEmail;
 };
 
+const passwordResetRequestLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    maxRequests: 5,
+    message: 'Too many password reset requests. Try again later.',
+});
+const passwordResetSubmitLimiter = createRateLimiter({
+    windowMs: 15 * 60 * 1000,
+    maxRequests: 10,
+    message: 'Too many reset code attempts. Try again later.',
+});
+
 // Public Routes
 router.post('/register', registerStaff);
 router.post('/login', loginStaff);
 router.post('/verify-otp', verifyOTP);
+router.post('/forgot-password', passwordResetRequestLimiter, requestPasswordReset);
+router.post('/reset-password', passwordResetSubmitLimiter, resetPassword);
 
 router.post('/session', async (req, res, next) => {
     try {
@@ -122,16 +142,22 @@ router.post('/session', async (req, res, next) => {
     }
 });
 
-router.post('/logout', (req, res) => {
-    clearAuthCookie(res);
-    if (req.session) {
-        req.session.destroy(() => {
-            res.clearCookie('connect.sid');
-            return res.status(200).json({ message: 'Successfully logged out' });
-        });
-    } else {
+router.post('/logout', protect, async(req, res, next) => {
+    try {
+        await Staff.updateOne(
+            { _id: req.user._id },
+            { $inc: { tokenVersion: 1 } }
+        );
+        clearAuthCookie(res);
         res.clearCookie('connect.sid');
-        return res.status(200).json({ message: 'Logged out successfully' });
+        if (req.session) {
+            await new Promise((resolve, reject) => {
+                req.session.destroy((error) => error ? reject(error) : resolve());
+            });
+        }
+        return res.status(200).json({ message: 'Successfully logged out' });
+    } catch (error) {
+        return next(error);
     }
 });
 

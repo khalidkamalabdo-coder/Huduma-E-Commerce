@@ -20,7 +20,7 @@ Use the secret/environment settings in [`.env.example`](./.env.example) as a tem
 - `BACKEND_URL`: the exact public HTTPS backend origin.
 - `CORS_ORIGINS`: optional comma-separated, exact additional frontend origins. `FRONTEND_URL` is already included. Do not use wildcard origins.
 
-The Render Blueprint in `render.yaml` declares `FRONTEND_URL`, `BACKEND_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MONGO_URI`, and `JWT_SECRET` as values that must be supplied in the Render dashboard. It generates `SESSION_SECRET` automatically when the Blueprint is synced; if an existing service omits it, the server derives a stable session key from `JWT_SECRET`. Production defaults to Mongo-backed sessions when `SESSION_STORE` is unset, and rejects an explicit non-Mongo session store. In particular, set the two public origins before deploying: the production server intentionally exits if any required setting is missing. Use the actual deployed HTTPS origins, with no trailing slash or path. The service uses Node 22 because the locked `openai` package requires Node 22 or later.
+The Render Blueprint in `render.yaml` declares `FRONTEND_URL`, `BACKEND_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `MONGO_URI`, `JWT_SECRET`, `BREVO_API_KEY`, and `BREVO_SENDER_EMAIL` as values that must be supplied in the Render dashboard. `BREVO_SENDER_EMAIL` must be a sender address verified in Brevo. It generates `SESSION_SECRET` automatically when the Blueprint is synced; if an existing service omits it, the server derives a stable session key from `JWT_SECRET`. Production defaults to Mongo-backed sessions when `SESSION_STORE` is unset, and rejects an explicit non-Mongo session store. In particular, set the two public origins before deploying: the production server intentionally exits if any required setting is missing. Use the actual deployed HTTPS origins, with no trailing slash or path. The service uses Node 22 because the locked `openai` package requires Node 22 or later.
 
 The API host must resolve publicly and accept HTTPS traffic through the hosting provider or reverse proxy. Keep the Node API port private behind that HTTPS entry point where possible. If the frontend and API are on separate origins, configure the provider to forward credentialed requests and `Set-Cookie` headers without changing their host/security attributes.
 
@@ -31,6 +31,10 @@ For Google sign-in, register `FRONTEND_URL` as an authorized JavaScript origin a
 The API also needs outbound access to MongoDB from the backend host. If the database provider has a network access list, allow the backend deployment's documented egress address/range; do not allowlist each buyer's or seller's ISP address. Keep database and provider credentials only in the backend secret manager.
 
 After deploying, test registration, login/OTP, authenticated requests, logout, session persistence, Google sign-in, and Buyer/Seller/Admin authorization from separate networks and browsers. The local development environment cannot verify public DNS, hosting firewalls, provider allowlists, or real cross-site cookie behavior.
+
+## Transactional email with Brevo
+
+Set `BREVO_API_KEY` and `BREVO_SENDER_EMAIL` on the backend service in Render. The sender address must be verified in Brevo. The backend sends registration/login verification codes and password-reset codes through Brevo's transactional email API, so it does not depend on Render allowing SMTP. Keep the API key only in the backend secret manager; do not add it to Vercel or a `VITE_*` variable. The password-reset codes expire after 10 minutes and are stored as keyed hashes.
 
 For local Docker Compose, copy this directory's `.env.example` to `.env` and provide local database and OAuth settings. Compose supplies local HTTP origins and runs the API in development mode; the frontend is served on `http://localhost:5173` and the API on `http://localhost:5000`.
 

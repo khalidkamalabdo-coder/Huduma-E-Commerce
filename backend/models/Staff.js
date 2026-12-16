@@ -85,6 +85,23 @@ const staffSchema = new mongoose.Schema({
         min: 0,
         max: 5
     },
+    passwordResetOtpHash: {
+        type: String,
+        default: null,
+        select: false
+    },
+    passwordResetOtpExpiresAt: {
+        type: Date,
+        default: null,
+        select: false
+    },
+    passwordResetOtpAttempts: {
+        type: Number,
+        default: 0,
+        min: 0,
+        max: 5,
+        select: false
+    },
     isVerified: {
         type: Boolean,
         default: false
