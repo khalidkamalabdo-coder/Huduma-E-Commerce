@@ -27,6 +27,30 @@ if (process.env.NODE_ENV === "test") {
   require("dotenv").config();
 }
 
+if (process.env.NODE_ENV === "production") {
+  const requiredProductionConfig = [
+    "FRONTEND_URL",
+    "BACKEND_URL",
+    "GOOGLE_CLIENT_ID",
+    "GOOGLE_CLIENT_SECRET",
+    "JWT_SECRET",
+    "SESSION_SECRET",
+    "SESSION_STORE",
+    "MONGO_URI",
+  ];
+  const missingProductionConfig = requiredProductionConfig.filter(
+    (name) => !process.env[name]?.trim()
+  );
+  if (missingProductionConfig.length) {
+    throw new Error(
+      `Production configuration is missing: ${missingProductionConfig.join(", ")}.`
+    );
+  }
+  if (process.env.SESSION_STORE !== "mongo") {
+    throw new Error("SESSION_STORE must be set to mongo in production.");
+  }
+}
+
 const express = require("express");
 const mongoose = require("mongoose");
 const cors = require("cors");
@@ -66,7 +90,6 @@ const {
 } = require("./utils/reviews");
 const createRateLimiter = require("./middleware/rateLimit");
 const requireAdminAccess = require("./middleware/adminMiddleware");
-const JWT_SECRET = require("./utils/jwtSecret");
 const createGoogleOAuthStateStore = require("./utils/googleOAuthStateStore");
 const {
   MAX_STOCK,
@@ -143,21 +166,6 @@ const BACKEND_URL = (
 ).replace(/\/+$/, "");
 
 if (process.env.NODE_ENV === "production") {
-  const requiredOAuthConfig = [
-    "FRONTEND_URL",
-    "BACKEND_URL",
-    "GOOGLE_CLIENT_ID",
-    "GOOGLE_CLIENT_SECRET",
-  ];
-  const missingOAuthConfig = requiredOAuthConfig.filter(
-    (name) => !process.env[name]?.trim()
-  );
-  if (missingOAuthConfig.length) {
-    throw new Error(
-      `Production OAuth configuration is missing: ${missingOAuthConfig.join(", ")}.`
-    );
-  }
-
   for (const [name, value] of [
     ["FRONTEND_URL", FRONTEND_URL],
     ["BACKEND_URL", BACKEND_URL],
@@ -186,6 +194,8 @@ if (process.env.NODE_ENV === "production") {
     }
   }
 }
+
+const JWT_SECRET = require("./utils/jwtSecret");
 
 const LINKEDIN_REDIRECT_URI =
   process.env.LINKEDIN_REDIRECT_URI ||
