@@ -34,8 +34,6 @@ if (process.env.NODE_ENV === "production") {
     "GOOGLE_CLIENT_ID",
     "GOOGLE_CLIENT_SECRET",
     "JWT_SECRET",
-    "SESSION_SECRET",
-    "SESSION_STORE",
     "MONGO_URI",
   ];
   const missingProductionConfig = requiredProductionConfig.filter(
@@ -45,9 +43,6 @@ if (process.env.NODE_ENV === "production") {
     throw new Error(
       `Production configuration is missing: ${missingProductionConfig.join(", ")}.`
     );
-  }
-  if (process.env.SESSION_STORE !== "mongo") {
-    throw new Error("SESSION_STORE must be set to mongo in production.");
   }
 }
 
@@ -196,6 +191,29 @@ if (process.env.NODE_ENV === "production") {
 }
 
 const JWT_SECRET = require("./utils/jwtSecret");
+const SESSION_SECRET =
+  process.env.SESSION_SECRET ||
+  (process.env.NODE_ENV === "production"
+    ? crypto
+        .createHmac("sha256", JWT_SECRET)
+        .update("huduma-express-session")
+        .digest("hex")
+    : crypto.randomBytes(32).toString("hex"));
+const SESSION_STORE =
+  process.env.SESSION_STORE ||
+  (process.env.NODE_ENV === "production" ? "mongo" : "memory");
+
+if (process.env.NODE_ENV === "production" && !process.env.SESSION_SECRET) {
+  console.warn(
+    "[Configuration] SESSION_SECRET is unset; using a stable key derived from JWT_SECRET."
+  );
+}
+if (process.env.NODE_ENV === "production" && !process.env.SESSION_STORE) {
+  console.info("[Configuration] SESSION_STORE is unset; defaulting to mongo.");
+}
+if (process.env.NODE_ENV === "production" && SESSION_STORE !== "mongo") {
+  throw new Error("SESSION_STORE must be set to mongo in production.");
+}
 
 const LINKEDIN_REDIRECT_URI =
   process.env.LINKEDIN_REDIRECT_URI ||
@@ -944,14 +962,9 @@ const applyInventoryDelta = async ({
 
 app.use(
   session({
-    secret: (() => {
-      if (process.env.NODE_ENV === "production" && !process.env.SESSION_SECRET) {
-        throw new Error("SESSION_SECRET must be configured in production.");
-      }
-      return process.env.SESSION_SECRET || require("crypto").randomBytes(32).toString("hex");
-    })(),
+    secret: SESSION_SECRET,
 
-    ...(process.env.SESSION_STORE === "mongo" && process.env.MONGO_URI
+    ...(SESSION_STORE === "mongo" && process.env.MONGO_URI
       ? {
           store: MongoStore.create({
             mongoUrl: process.env.MONGO_URI,
